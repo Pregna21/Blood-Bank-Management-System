@@ -8,58 +8,60 @@ DBMS course project (MySQL) by:
 | 25WH1A0565 | N. Yoshitha | [Yoshitha2214](https://github.com/Yoshitha2214) |
 | 25WH1A05A7 | S. V. Nainika | [25wh1a05a7](https://github.com/25wh1a05a7) |
 
-## About the project
+A full-stack **Blood Bank Management System** built to streamline blood inventory tracking, donor eligibility verification, hospital patient blood requests, ABO-compatible unit issuing, and automated audit logging.
 
-Blood cannot be manufactured, and every unit has a short shelf life. This database manages blood banks, donors
-and their donations, the blood units separated from each donation, hospitals, patients and their blood requests,
-so that blood is collected safely, stocked by blood group, issued before it expires and never handed out twice.
+Powered by a relational **MySQL** database (featuring triggers, views, stored procedures, and cursors), a **Node.js + Express** REST API, and a responsive **React + Tailwind CSS** dashboard.
 
-**Core entities:** Donors, Blood Banks, Donations, Blood Units, Hospitals, Patients, Blood Requests, Blood Issues.
+---
 
-**Key MySQL features**
+## 🏗️ Tech Stack
 
-- A view that shows the real-time stock of every blood group in each blood bank.
-- Triggers that stop a donor from donating again within 90 days, stop an expired or already issued unit from
-  being issued, update the stock automatically when a unit is issued, and keep an audit log of request changes.
-- Stored procedures and a cursor that summarise the blood collected.
+* **Database:** MySQL 8.0+ (Relational Schema, Triggers, Views, Stored Procedures, Cursors)
+* **Backend:** Node.js, Express.js, `mysql2`, `dotenv`, `cors`
+* **Frontend:** React (Vite), Tailwind CSS, Lucide-React Icons
+* **Tooling:** Concurrently, Nodemon, Git & GitHub
 
-**Sample queries:** blood groups with a shortage of stock, eligible donors for the blood groups patients are
-waiting for, and units that expire within the next 30 days.
+---
 
-## ER diagram
+## ✨ Core Features & Database Logic
 
-![ER Diagram](docs/ER_Diagram.png)
+* **Real-Time Stock Monitoring & Shortage Alerts:** Tracks available blood units grouped by blood type across blood banks, highlighting low-stock shortages (`< 2` units) and flagging units expiring within 30 days.
+* **90-Day Donation Interval Enforcement (`Trigger`):** A MySQL `BEFORE INSERT` trigger on `DONATION` automatically validates donor eligibility and blocks donations if fewer than 90 days have passed since their last donation.
+* **ABO Blood Compatibility & FEFO Issuing:** Filters compatible donor units for incoming hospital requests and orders them by **First-Expired-First-Out (FEFO)** to minimize blood wastage.
+* **Automated Status Audit Trail (`Trigger`):** A MySQL `AFTER UPDATE` trigger logs every blood request status change (`Pending` → `Issued` / `Rejected`) into `REQUEST_AUDIT` with timestamps.
+* **Cursor-Based Collection Summaries (`Stored Procedure`):** Uses a MySQL cursor (`DisplayCollectionSummary`) to iterate through blood groups and compute running collection totals.
 
-## Repository structure
+---
 
-```
+## 📂 Project Structure
+
+```text
 Blood-Bank-Management-System/
-├── README.md
-├── docs/
-│   ├── ER_Diagram.png
-│   └── Blood_Bank_Management_System_Report.pdf  <- full report with expected outputs
-└── sql/
-    ├── 01_create_tables.sql            <- database, tables, ALTER / RENAME
-    ├── 02_insert_data.sql              <- sample data, SELECT / UPDATE / DELETE
-    ├── 03_queries.sql                  <- constraints, set operators, joins, subqueries, aggregates, window functions
-    ├── 04_views_triggers.sql           <- views and triggers
-    ├── 05_procedures_cursors.sql       <- stored procedures and cursors
-    ├── 06_sample_queries.sql           <- project sample queries
-    └── blood_bank_full.sql             <- all of the above in one file
+├── backend/
+│   ├── server.js               # Express REST API endpoints & MySQL connection pool
+│   ├── package.json            # Backend dependencies
+│   └── .env                    # Local MySQL credentials (excluded from Git)
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx             # Main React dashboard, forms & API integration
+│   │   ├── main.jsx            # React entry point
+│   │   └── index.css           # Tailwind CSS styles
+│   └── package.json            # Frontend dependencies
+├── 01_create_tables.sql        # Normalized DDL schema, primary/foreign keys & constraints
+├── 02_insert_data.sql          # Initial seed data for blood banks, donors, patients & stock
+├── 03_queries.sql              # Operational & analytical SQL queries
+├── 04_views_triggers.sql       # Stock summary views, 90-day donation trigger & audit trigger
+├── 05_procedures_cursors.sql   # Stored procedures & cursor-based reporting logic
+├── 06_sample_queries.sql       # Test queries for verifying triggers, views & procedures
+├── blood_bank_full.sql         # Consolidated all-in-one SQL setup script
+├── ER_Diagram.png              # Entity-Relationship (ER) Diagram
+├── package.json                # Root concurrent script to run API & Web together
+└── .gitignore                  # Excludes node_modules and .env secrets
 ```
-
-## How to run
-
-1. Install MySQL 8.0.31 or later (needed for `INTERSECT`).
-2. Open MySQL Workbench (or the `mysql` command-line client).
-3. Run the files in `sql/` in order, from `01` to `06`, or run `blood_bank_full.sql` once.
-4. The two statements that demonstrate the blocking triggers are commented out because they are meant to fail;
-   remove the `--` in front of them to see the error message.
 
 ## Work split
-
 | Member | Part |
 |---|---|
-| P. Sri Pregna | ER diagram, relational model, normalization, DDL (`01_create_tables.sql`) |
-| N. Yoshitha |procedures, cursors, sample queries ( `05`, `06`)  |
-| S. V. Nainika |DDL, Sample data, DML, queries, Views and triggers ( `01_create_tables.sql`,`02_insert_data.sql`, `03_queries.sql`,`04_views_triggers` ) |
+| P. Sri Pregna |Full-Stack Integration, API Architecture & Frontend Dashboard |
+| N. Yoshitha |Database Schema Design, Triggers & Integrity Logic |
+| S. V. Nainika |Stored Procedures, Cursors & Analytical Query Engineering|
